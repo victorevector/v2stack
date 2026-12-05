@@ -1,0 +1,13 @@
+---
+name: create-verification-skill
+description: Build and validate a project's first local skill for driving and observing its running application. Use when that skill is requested or a needed runtime check has no existing verifier.
+---
+
+# Create a verification skill
+
+1. Pick one behavior the agent needs to verify. Identify the entry point a user or client actually uses, the action to take, and an outcome that would distinguish success from failure.
+2. Inspect project instructions, local skills, build manifests, tests, and development scripts to find how the app runs and what already drives or observes it. Try the relevant commands. If a local verification skill already exists for this surface, use it or follow [maintain-verification-skill](../maintain-verification-skill/SKILL.md) to close the gap, then return to the calling task.
+3. Assemble the smallest set of controls that can exercise this behavior on the intended build in a disposable environment. Let the caller choose inputs, take an action, and inspect the resulting state independently. A service's existing launcher and HTTP client may already let an agent create a record and read it back. Add a helper only for a missing operation. Put repeatable pass/fail checks in an executable deterministic test, reusing the project's tests where available.
+4. Write the skill under the project's existing local skill convention, defaulting to `.agents/skills/verify-<project>/SKILL.md`. Include a frontmatter name and description identifying the app and surface. Give a fresh agent the prerequisites and commands to select or start the target, try its own inputs, inspect evidence, and clean up its own state. Start the feature map with one behavior, the command or test that exercises it, what to observe, and any known gap. Link an existing guide if it already owns this information.
+5. Validate the documented instructions against the running app with a fresh input. Compare the observed result with the expected outcome. For a negative control, introduce a known, reversible fault in the disposable run and repeat the same check. Confirm it reports the specific discrepancy, restore the healthy state, and rerun to show it passes. For a persistence check, for example, remove the saved fixture before the independent read and confirm the check detects the missing record.
+6. If the app already exhibits the reported bug, return the failing reproduction to the caller and replay it after repair. Preserve the actions and observed results, such as API responses, screenshots, or state read after a restart, through cleanup of the run's resources. Report the skill path, evidence locations, and any behavior you could not verify on the intended target.

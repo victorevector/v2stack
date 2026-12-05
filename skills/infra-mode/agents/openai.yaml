@@ -1,0 +1,4 @@
+interface:
+  display_name: "Infrastructure mode"
+  short_description: "Investigate, restore, and change infrastructure"
+  default_prompt: "Use $infra-mode to inspect this project's infrastructure and carry out the requested operational change."
