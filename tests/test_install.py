@@ -2,7 +2,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
+
+from scripts.install import install, main
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,12 +43,73 @@ class InstallTests(unittest.TestCase):
             entrypoint.write_text(f"# {skill}\n")
         return path / "skills"
 
-    def assert_installed(self):
+    def assert_installed(self, destination=None, *, copied=False):
+        destination = destination or self.destination
         for entrypoint in SKILLS.glob("*/SKILL.md"):
             source = entrypoint.parent
-            link = self.destination / source.name
-            self.assertTrue(link.is_symlink(), link)
-            self.assertEqual(link.resolve(), source)
+            target = destination / source.name
+            if copied:
+                self.assertFalse(target.is_symlink(), target)
+                self.assertEqual((target / "SKILL.md").read_bytes(), entrypoint.read_bytes())
+            else:
+                self.assertTrue(target.is_symlink(), target)
+                self.assertEqual(target.resolve(), source)
+
+    def install_for_harnesses(self, *args):
+        with patch.object(Path, "home", return_value=self.temp), redirect_stdout(StringIO()):
+            main(args)
+
+    def test_default_installs_for_codex(self):
+        self.install_for_harnesses()
+        self.assert_installed(self.temp / ".agents/skills")
+        self.assertEqual({path.name for path in self.temp.iterdir()}, {".agents"})
+
+    def test_installs_only_selected_harnesses(self):
+        self.install_for_harnesses("--harness", "claude", "--harness", "antigravity")
+        self.assert_installed(self.temp / ".claude/skills")
+        self.assert_installed(self.temp / ".gemini/config/skills", copied=True)
+        self.assertTrue((self.temp / ".gemini/config/skills/infra-mode/scripts/secret_store.py").is_file())
+        self.assertFalse((self.temp / ".agents/skills").exists())
+        self.assertFalse((self.temp / ".gemini/skills").exists())
+
+    def test_all_installs_for_every_harness_and_can_be_repeated(self):
+        for _ in range(2):
+            self.install_for_harnesses("--harness", "all")
+            for path in (".agents/skills", ".claude/skills", ".gemini/skills"):
+                self.assert_installed(self.temp / path)
+            self.assert_installed(self.temp / ".gemini/config/skills", copied=True)
+
+    def test_antigravity_updates_its_copies_and_preserves_local_edits(self):
+        skills = self.temp / "source"
+        source = skills / "example/SKILL.md"
+        source.parent.mkdir(parents=True)
+        target = self.destination / "example/SKILL.md"
+        destinations = [(self.destination, True)]
+        with redirect_stdout(StringIO()):
+            source.write_text("First version\n")
+            install(destinations, skills)
+            source.write_text("Second version\n")
+            install(destinations, skills)
+            self.assertEqual(target.read_text(), "Second version\n")
+            target.write_text("Local edit\n")
+            source.write_text("Third version\n")
+            with self.assertRaisesRegex(ValueError, "Existing installation was preserved"):
+                install(destinations, skills)
+        self.assertEqual(target.read_text(), "Local edit\n")
+
+    def test_all_checks_every_destination_before_linking(self):
+        existing = self.temp / ".gemini/skills/v2stack"
+        existing.mkdir(parents=True)
+        entrypoint = existing / "SKILL.md"
+        entrypoint.write_text("Personal skill\n")
+        with redirect_stderr(StringIO()) as stderr, self.assertRaises(SystemExit) as failure:
+            self.install_for_harnesses("--harness", "all")
+        self.assertEqual(failure.exception.code, 1)
+        self.assertIn(str(existing), stderr.getvalue())
+        self.assertEqual(entrypoint.read_text(), "Personal skill\n")
+        self.assertFalse((self.temp / ".agents").exists())
+        self.assertFalse((self.temp / ".claude").exists())
+        self.assertFalse((self.temp / ".gemini/config").exists())
 
     def test_fresh_and_repeated_install(self):
         self.install()
