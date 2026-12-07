@@ -54,13 +54,17 @@ When the request itself is to create or maintain a verification skill, delegate 
 
 ## Change
 
-1. Define the requested outcome and how to check it. For a refactor, identify the behavior that must stay the same.
+1. Establish the acceptance contract before editing code.
+   - **Internal change or refactor:** Identify the intended outcome or the behavior that must stay the same and how to verify it. Skip brief ceremony.
+   - **User- or operator-facing change with a brief:** Read the brief (passed in or under `docs/briefs/`). If it is agreed, use its agreed behavior, scope, and observable examples as the acceptance contract. If it is still a draft with open material choices, read and follow [shape](../shape/SKILL.md) to settle them first.
+   - **User- or operator-facing change without a brief:** If plausible choices would materially change what the user or operator sees or experiences, read and follow [shape](../shape/SKILL.md) before coding. Otherwise, save a short draft brief at `docs/briefs/<change>.md` (or the repo's convention) with the outcome, scope/non-goals, and 2–4 concrete observable scenarios (`starting state -> action -> expected visible result`, plus a realistic edge or contrasting case when it matters), show the scenarios for a quick check-in before editing code, and mark the brief agreed once confirmed.
 2. Read the affected code. When the change creates or reshapes a module boundary, such as introducing an interface between modules or moving ownership across them, read and follow [architect](../architect/SKILL.md) before implementing. Otherwise, choose the data shape within the existing boundaries.
-3. Implement the smallest coherent change that meets the outcome.
-4. Check the outcome and relevant existing behavior. Report what changed, what was checked, and any verification gaps.
+3. Implement the smallest coherent change that meets the agreed contract. Do not make silent product calls: if implementation hits a constraint that changes agreed user-facing behavior or scope, pause to surface the tradeoff and update the brief once the user approves.
+4. Verify each agreed scenario against the real entry point (using tests or the project's verifier) alongside relevant existing behavior. Where durable behavior changed, graduate key scenarios into automated tests or the project's verification skill rather than relying on the brief after shipping. Report what changed, what was checked, and any verification gaps. If the change is finished without a PR, remove the completed brief once the work is accepted and committed.
 
 ## Finish a PR
 
 1. Review the diff and check results. Resolve material issues before opening a PR for review; report any blocker you cannot resolve.
-2. Follow the repo's branch and PR conventions. Commit only the intended changes and push the branch.
-3. Open the PR ready for review by default; use draft when requested. Explain why the change matters and what you verified. Return the PR link.
+2. Retire any completed brief file (`docs/briefs/<change>.md`) so stale briefs do not linger in the repo—delete it in the PR if tracked on the base branch, or remove the local working copy before committing if created for this branch.
+3. Follow the repo's branch and PR conventions. Commit only the intended changes and push the branch.
+4. Open the PR ready for review by default; use draft when requested. Make the PR description the permanent record of the change: include the user-facing intent and observable scenarios (from the brief when one existed), key tradeoffs or agreed deviations, and what was actually verified alongside any verification gaps. Return the PR link.

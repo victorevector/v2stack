@@ -22,8 +22,8 @@ During exploration, keep the proposal in the conversation until the user has rea
 - **Problem and value.** Who encounters it, what happens today, and why changing it is worthwhile.
 - **Agreed behavior.** Describe the result in terms the user or operator can observe.
 - **Scope.** Name the smallest useful change and any nearby case you agreed to defer.
-- **Examples.** Give a concrete starting state, action, and expected result. Include a contrasting case when it would catch a plausible misreading.
+- **Examples.** Give a concrete starting state, action through the real user or operator entry point, and expected observable result. Include a realistic failure, edge, or contrasting case when it would catch a plausible misreading.
 
-Use the examples to check your understanding with the user. Mark a saved proposal as a draft while a material choice is open. Mark it agreed when the user endorses the behavior and scope, including agreement already given in the conversation. If they choose to drop the idea, close the discussion without manufacturing a build brief.
+Use the examples to check your understanding with the user. Mark a saved proposal as a draft while a material choice is open. Mark it agreed when the user endorses the behavior and scope, including agreement already given in the conversation. If they choose to drop the idea, delete any saved draft brief and close the discussion without manufacturing a build brief.
 
-Agreement makes a brief eligible for a future batch. The user selects which briefs run. Close with the brief's path and its status. When the user selects a brief, pass that path to `swe-mode` or `infra-mode` with the requested action and use the examples as acceptance criteria.
+Brief files are temporary handoff contracts for open work—not permanent product documentation. Agreement makes a brief eligible for a future batch, and the user selects which briefs run. Close with the brief's path and its status. When the user selects a brief, pass that path to `swe-mode` or `infra-mode` with the requested action and use the examples as acceptance criteria; retire the brief when the implementing change ships so stale briefs do not linger in the repo.
