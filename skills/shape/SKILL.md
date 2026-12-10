@@ -5,7 +5,7 @@ description: Shape a specific product or development-workflow change into an agr
 
 # Shape a change
 
-When someone asks what an idea could look like, lead the first reply with one plausible experience from start to finish. Use the project context to show what the person sees, what they do, and what the product handles for them. Show where your recommended approach costs them effort and where it pays off. A few sentences or a small sketch can be enough.
+When someone asks what an idea could look like, lead the first reply with one plausible experience from start to finish. Use the project's verification feature map (`verify-*/features/`, if present) and codebase to confirm how the product works today rather than trusting older design memos. Show what the person sees, what they do, and what the product handles for them. Show where your recommended approach costs them effort and where it pays off. A few sentences or a small sketch can be enough.
 
 Whenever seeing the experience would make an open product decision easier, use [product-sketch](../product-sketch/SKILL.md) on your own initiative and show the sketch in that reply. Look for choices that turn on what someone notices, when they have to act, or what changes after their action. Use the scenario already in play and invite feedback on the choice the sketch reveals. Also sketch on request. When words make the decision just as clear, keep the conversation in prose.
 
@@ -26,4 +26,4 @@ During exploration, keep the proposal in the conversation until the user has rea
 
 Use the examples to check your understanding with the user. Mark a saved proposal as a draft while a material choice is open. Mark it agreed when the user endorses the behavior and scope, including agreement already given in the conversation. If they choose to drop the idea, delete any saved draft brief and close the discussion without manufacturing a build brief.
 
-Brief files are temporary handoff contracts for open work—not permanent product documentation. Agreement makes a brief eligible for a future batch, and the user selects which briefs run. Close with the brief's path and its status. When the user selects a brief, pass that path to `swe-mode` or `infra-mode` with the requested action and use the examples as acceptance criteria; retire the brief when the implementing change ships so stale briefs do not linger in the repo.
+Brief files are temporary handoff contracts for open work—not permanent product documentation, and permanent docs should not link to them. Agreement makes a brief eligible for a future batch, and the user selects which briefs run. Close with the brief's path and its status. When the user selects a brief, pass that path to `swe-mode` or `infra-mode` with the requested action and use the examples as acceptance criteria; retire the brief when the implementing change ships so stale briefs do not linger in the repo.

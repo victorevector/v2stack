@@ -69,6 +69,9 @@ class InstallTests(unittest.TestCase):
         self.assert_installed(self.temp / ".claude/skills")
         self.assert_installed(self.temp / ".gemini/config/skills", copied=True)
         self.assertTrue((self.temp / ".gemini/config/skills/infra-mode/scripts/secret_store.py").is_file())
+        self.assertTrue(
+            (self.temp / ".gemini/config/skills/create-verification-skill/references/feature-map.md").is_file()
+        )
         self.assertFalse((self.temp / ".agents/skills").exists())
         self.assertFalse((self.temp / ".gemini/skills").exists())
 
